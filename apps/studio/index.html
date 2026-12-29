@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>tscaps · video editor for short-form video</title>
     <meta name="theme-color" content="#08080B" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" />
@@ -64,6 +64,17 @@
         </span>
       </div>
     </div>
+    <script>
+      if ('serviceWorker' in navigator && !window.crossOriginIsolated) {
+        navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './' })
+          .then(function () {
+            if (!navigator.serviceWorker.controller) {
+              window.location.reload();
+            }
+          })
+          .catch(function () {});
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
