@@ -1,0 +1,130 @@
+{
+  "name": "Reference Video",
+  "category": "modern",
+  "description": "A bold reference-style caption preset: white uppercase Anton text, straight double quotes, a tight dark outline and shadow, and no background box.",
+  "variants": [
+    {
+      "label": "White",
+      "overrides": {
+        "primary-color": "#ffffff",
+        "outline-color": "#000000"
+      }
+    }
+  ],
+  "typography": {
+    "fontStack": "anton",
+    "fontWeight": 900,
+    "fontSize": 5.2,
+    "letterSpacing": -0.01,
+    "wordSpacing": 0.08,
+    "lineSpacing": 0,
+    "textCase": "uppercase",
+    "textAlign": "center"
+  },
+  "styleControls": [
+    {
+      "id": "primary-color",
+      "label": "Text",
+      "type": "color",
+      "default": "#ffffff",
+      "group": "style",
+      "subgroup": "colors"
+    },
+    {
+      "id": "outline-color",
+      "label": "Outline",
+      "type": "color",
+      "default": "#000000",
+      "group": "style",
+      "subgroup": "colors"
+    },
+    {
+      "id": "outline-thickness",
+      "label": "Outline thickness",
+      "type": "float",
+      "default": 0.055,
+      "min": 0,
+      "max": 0.18,
+      "step": 0.005,
+      "unit": "em",
+      "group": "style",
+      "subgroup": "appearance"
+    },
+    {
+      "id": "fade-in-duration",
+      "label": "Fade in",
+      "type": "float",
+      "default": 0.08,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "unit": "s",
+      "group": "motion",
+      "subgroup": "segments"
+    },
+    {
+      "id": "fade-out-duration",
+      "label": "Fade out",
+      "type": "float",
+      "default": 0.08,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "unit": "s",
+      "group": "motion",
+      "subgroup": "segments"
+    }
+  ],
+  "segmentSplitters": [
+    {
+      "type": "boundary",
+      "mode": "clause"
+    },
+    {
+      "type": "optimal_limit_by_chars",
+      "maxChars": 34,
+      "minChars": 6
+    }
+  ],
+  "lineSplitter": {
+    "type": "balanced-pixel-width",
+    "minLines": 1,
+    "maxLines": 1,
+    "maxWidthRatio": 0.78
+  },
+  "alignment": {
+    "verticalAlign": "center",
+    "verticalOffset": 0.5,
+    "horizontalAlign": "center",
+    "horizontalOffset": 0.5
+  },
+  "effects": [
+    {
+      "type": "gap_free",
+      "enabled": true
+    },
+    {
+      "type": "remove_punctuation",
+      "enabled": false
+    },
+    {
+      "type": "smart_punctuation",
+      "enabled": true
+    },
+    {
+      "type": "smart_lowercase",
+      "enabled": false
+    }
+  ],
+  "features": {
+    "rotation": {
+      "segment": false,
+      "word": false
+    },
+    "animation": {
+      "segment": false,
+      "line": false,
+      "word": false
+    }
+  }
+}

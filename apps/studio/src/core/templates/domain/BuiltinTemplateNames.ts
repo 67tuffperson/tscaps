@@ -8,6 +8,7 @@
  */
 export const BUILTIN_TEMPLATE_NAMES: readonly string[] = [
   // Modern
+  'reference-video',
   'mira',
   'enzo',
   'nova',
