@@ -54,6 +54,9 @@ const WORD_SPACING_STEP = 0.01;
 const LINE_SPACING_MIN = -0.5;
 const LINE_SPACING_MAX = 1.5;
 const LINE_SPACING_STEP = 0.01;
+const HORIZONTAL_SCALE_MIN = 80;
+const HORIZONTAL_SCALE_MAX = 140;
+const HORIZONTAL_SCALE_STEP = 1;
 
 // Segmented option labels are tiny case mnemonics rather than icons so the
 // button itself shows the visual outcome at a glance.
@@ -250,6 +253,16 @@ export const TypographySection = memo(function TypographySection({
           onChange={(v) => onChange({ wordSpacing: v })}
         />
       </CustomizedFieldOverlay>
+
+      <Slider
+        label="Width / Stretch"
+        value={Math.round(config.horizontalScale * 100)}
+        min={HORIZONTAL_SCALE_MIN}
+        max={HORIZONTAL_SCALE_MAX}
+        step={HORIZONTAL_SCALE_STEP}
+        unit="%"
+        onChange={(v) => onChange({ horizontalScale: v / 100 })}
+      />
 
       <CustomizedFieldOverlay customized={customized('line-spacing')} label="Line spacing" controlIds={['line-spacing']}>
         <Slider

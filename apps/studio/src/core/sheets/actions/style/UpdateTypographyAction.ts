@@ -3,8 +3,6 @@ import type { TypographyConfig } from '@core/sheets/domain/TypographyConfig';
 import type { RefreshDocumentAction } from '@core/editor/actions/RefreshDocumentAction';
 import type { LinkedSheetsSync } from '@core/sheets/services/LinkedSheetsSync';
 
-const REDERIVE_DEBOUNCE_MS = 100;
-
 /**
  * Updates typography on the Sheet named by the caller. Font size,
  * family, and letter spacing all affect pixel-width measurements used
@@ -15,8 +13,6 @@ const REDERIVE_DEBOUNCE_MS = 100;
  * state.
  */
 export class UpdateTypographyAction {
-  private _debounceTimer: ReturnType<typeof setTimeout> | null = null;
-
   constructor(
     private readonly store: EditorStore,
     private readonly refresh: RefreshDocumentAction,
@@ -30,10 +26,6 @@ export class UpdateTypographyAction {
     this.store.commit('Change typography', `typography:${target.id}:${Object.keys(patch).join(',')}`);
     this.store.patch({ sheets: this.linkedSheetsSync.applyStyleEdit(updated, this.store.snapshot().sheets) });
 
-    if (this._debounceTimer !== null) clearTimeout(this._debounceTimer);
-    this._debounceTimer = setTimeout(() => {
-      this._debounceTimer = null;
-      this.refresh.execute();
-    }, REDERIVE_DEBOUNCE_MS);
+    this.refresh.execute();
   }
 }

@@ -36,6 +36,12 @@ export class TypographyCssVarBuilder {
     textDirection: TextDirection,
     scripts: CaptionScripts | null,
   ): Record<string, string> {
+    const angleRadians = config.shadowAngle * Math.PI / 180;
+    const x = Math.cos(angleRadians) * config.shadowDistance;
+    const y = Math.sin(angleRadians) * config.shadowDistance;
+    const textShadow = config.shadowEnabled
+      ? `${x.toFixed(3)}em ${y.toFixed(3)}em ${config.shadowBlur.toFixed(3)}em rgba(0, 0, 0, ${config.shadowOpacity.toFixed(3)})`
+      : 'none';
     const vars: Record<string, string> = {
       [TemplateCssVariable.FONT_FAMILY]: this.fontStackResolver.resolve(config.fontStack, scripts),
       [TemplateCssVariable.FONT_SIZE]: `${config.fontSize}cqh`,
@@ -46,6 +52,8 @@ export class TypographyCssVarBuilder {
       [TemplateCssVariable.TEXT_TRANSFORM]: config.textCase,
       [TemplateCssVariable.TEXT_ALIGN]: this.horizontalSideResolver.toPhysical(config.textAlign, textDirection),
       [TemplateCssVariable.FONT_STYLE]: config.italic ? 'italic' : 'normal',
+      [TemplateCssVariable.HORIZONTAL_SCALE]: String(config.horizontalScale),
+      [TemplateCssVariable.TEXT_SHADOW]: textShadow,
     };
     const decorations: string[] = [];
     if (config.underline) decorations.push('underline');

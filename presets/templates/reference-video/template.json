@@ -19,7 +19,13 @@
     "wordSpacing": 0.04,
     "lineSpacing": 0,
     "textCase": "uppercase",
-    "textAlign": "center"
+    "textAlign": "center",
+    "horizontalScale": 1,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.85,
+    "shadowBlur": 0.12,
+    "shadowDistance": 0.06,
+    "shadowAngle": 90
   },
   "styleControls": [
     {
@@ -54,7 +60,7 @@
       "id": "fade-in-duration",
       "label": "Fade in",
       "type": "float",
-      "default": 0.08,
+      "default": 0,
       "min": 0,
       "max": 0.5,
       "step": 0.01,
@@ -66,7 +72,7 @@
       "id": "fade-out-duration",
       "label": "Fade out",
       "type": "float",
-      "default": 0.08,
+      "default": 0,
       "min": 0,
       "max": 1,
       "step": 0.01,
@@ -90,7 +96,7 @@
     "type": "balanced-pixel-width",
     "minLines": 1,
     "maxLines": 1,
-    "maxWidthRatio": 0.78
+    "maxWidthRatio": 0.92
   },
   "alignment": {
     "verticalAlign": "center",

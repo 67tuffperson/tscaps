@@ -1,8 +1,8 @@
 @use '../_lib/animation/declared';
 
 .segment {
-  --reference-fade-in: var(--tscaps-fade-in-duration, 0.08s);
-  --reference-fade-out: var(--tscaps-fade-out-duration, 0.08s);
+  --reference-fade-in: var(--tscaps-fade-in-duration, 0s);
+  --reference-fade-out: var(--tscaps-fade-out-duration, 0s);
   font-family: "Barlow Condensed", "Oswald", sans-serif;
   font-size: 5.5cqh;
   font-weight: 800;
@@ -14,7 +14,7 @@
   white-space: nowrap;
   color: var(--tscaps-primary-color, #ffffff);
   -webkit-text-stroke: 0 transparent;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  text-shadow: var(--tscaps-text-shadow, 0 0.06em 0.12em rgba(0, 0, 0, 0.85));
   @include declared.animation(
     'reference-phrase-fade-in',
     'segment',
@@ -28,11 +28,11 @@
   );
   @include declared.plays(
     'segment',
-    $entrance: reference-phrase-fade-in var(--reference-fade-in) ease-out var(--on-segment-starts) both
+    $entrance: reference-phrase-fade-in var(--reference-fade-in) cubic-bezier(0.22, 1, 0.36, 1) var(--on-segment-starts) both
   );
   @include declared.plays(
     'segment',
-    $exit: reference-phrase-fade-out var(--reference-fade-out) ease-in calc(var(--on-segment-ends) - var(--reference-fade-out)) both
+    $exit: reference-phrase-fade-out var(--reference-fade-out) cubic-bezier(0.4, 0, 1, 1) calc(var(--on-segment-ends) - var(--reference-fade-out)) both
   );
 }
 

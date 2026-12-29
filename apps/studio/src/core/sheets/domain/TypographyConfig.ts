@@ -34,6 +34,13 @@ export interface TypographyConfig {
   readonly italic: boolean;
   readonly underline: boolean;
   readonly strikethrough: boolean;
+  /** Horizontal text scale, from 0.8 to 1.4. */
+  readonly horizontalScale: number;
+  readonly shadowEnabled: boolean;
+  readonly shadowOpacity: number;
+  readonly shadowBlur: number;
+  readonly shadowDistance: number;
+  readonly shadowAngle: number;
 }
 
 export type TextCase = 'none' | 'uppercase' | 'lowercase';
@@ -71,4 +78,10 @@ export const TYPOGRAPHY_DEFAULTS: TypographyConfig = {
   italic: false,
   underline: false,
   strikethrough: false,
+  horizontalScale: 1,
+  shadowEnabled: false,
+  shadowOpacity: 0.85,
+  shadowBlur: 0.12,
+  shadowDistance: 0.06,
+  shadowAngle: 90,
 };

@@ -11,4 +11,6 @@
  * The selector is unqualified; a consumer rendering into a shared
  * document runs it through `CssScoper` first.
  */
-export const LINE_NO_WRAP_CSS = '.line { white-space: nowrap; }';
+export const LINE_NO_WRAP_CSS =
+  '.segment { max-width: 92cqw; } '
+  + '.line { white-space: nowrap; max-width: 92cqw; transform: scaleX(var(--tscaps-horizontal-scale, 1)); }';

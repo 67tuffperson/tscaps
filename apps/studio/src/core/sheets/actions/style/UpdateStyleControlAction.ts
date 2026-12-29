@@ -3,8 +3,6 @@ import type { ControlField, ControlValue } from '@core/templates/domain/definiti
 import type { RefreshDocumentAction } from '@core/editor/actions/RefreshDocumentAction';
 import type { LinkedSheetsSync } from '@core/sheets/services/LinkedSheetsSync';
 
-const REDERIVE_DEBOUNCE_MS = 100;
-
 /**
  * Updates a single style control value on the active Sheet. CSS vars are
  * derived from the sheet downstream, so the overlay reflects the change
@@ -14,8 +12,6 @@ const REDERIVE_DEBOUNCE_MS = 100;
  * the sync service.
  */
 export class UpdateStyleControlAction {
-  private _debounceTimer: ReturnType<typeof setTimeout> | null = null;
-
   constructor(
     private readonly store: EditorStore,
     private readonly refresh: RefreshDocumentAction,
@@ -29,10 +25,6 @@ export class UpdateStyleControlAction {
     this.store.commit('Change style', `style:${active.id}:${field.id}`);
     this.store.patch({ sheets: this.linkedSheetsSync.applyStyleEdit(updated, this.store.snapshot().sheets) });
 
-    if (this._debounceTimer !== null) clearTimeout(this._debounceTimer);
-    this._debounceTimer = setTimeout(() => {
-      this._debounceTimer = null;
-      this.refresh.execute();
-    }, REDERIVE_DEBOUNCE_MS);
+    this.refresh.execute();
   }
 }

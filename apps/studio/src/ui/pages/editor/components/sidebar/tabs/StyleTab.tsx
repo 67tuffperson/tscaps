@@ -9,6 +9,8 @@ import { useCustomizedControlIds } from '@ui/pages/editor/hooks/useCustomizedCon
 import { useSheetScripts } from '@ui/_shared/hooks/useSheetScripts';
 import { ElementAnimationScope } from '@core/elements/domain/ElementAnimationScope';
 import { useElements } from '@ui/_shared/contexts/modules/ElementsContext';
+import { Slider } from '@ui/_shared/components/controls/fields/Slider';
+import { Toggle } from '@ui/_shared/components/controls/fields/Toggle';
 
 interface StyleTabProps {
   sheetScope: SheetScope;
@@ -66,6 +68,15 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
     return fallback;
   };
   const setFadeDuration = (scope: ElementAnimationScope, presetId: 'fade-in' | 'fade-out', ms: number) => {
+    const durationFieldId = presetId === 'fade-in' ? 'fade-in-duration' : 'fade-out-duration';
+    const durationField = activeSheet.template.styleControls.find((field) => field.id === durationFieldId);
+    if (durationField) {
+      sheets.actions.style.updateControl.execute(durationField, ms / 1000);
+    }
+    if (ms === 0) {
+      sheets.actions.style.setAnimation.disable(scope);
+      return;
+    }
     const held = activeSheet.animations.get(scope);
     if (held?.kind !== 'replaced' || held.animation.presetId !== presetId) {
       sheets.actions.style.setAnimation.apply(scope, presetId);
@@ -90,6 +101,53 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
           />
         </Section>
       )}
+      <Section title="Shadow">
+        <Toggle
+          label="Drop shadow"
+          value={activeSheet.typographyConfig.shadowEnabled}
+          onChange={(shadowEnabled) => sheets.actions.style.updateTypography.execute(activeSheet.id, { shadowEnabled })}
+        />
+        <Slider
+          label="Opacity"
+          value={Math.round(activeSheet.typographyConfig.shadowOpacity * 100)}
+          min={0}
+          max={100}
+          step={1}
+          unit="%"
+          disabled={!activeSheet.typographyConfig.shadowEnabled}
+          onChange={(shadowOpacity) => sheets.actions.style.updateTypography.execute(activeSheet.id, { shadowOpacity: shadowOpacity / 100 })}
+        />
+        <Slider
+          label="Blur / Softness"
+          value={Math.round(activeSheet.typographyConfig.shadowBlur * 100)}
+          min={0}
+          max={50}
+          step={1}
+          unit="%"
+          disabled={!activeSheet.typographyConfig.shadowEnabled}
+          onChange={(shadowBlur) => sheets.actions.style.updateTypography.execute(activeSheet.id, { shadowBlur: shadowBlur / 100 })}
+        />
+        <Slider
+          label="Distance"
+          value={Math.round(activeSheet.typographyConfig.shadowDistance * 100)}
+          min={0}
+          max={30}
+          step={1}
+          unit="%"
+          disabled={!activeSheet.typographyConfig.shadowEnabled}
+          onChange={(shadowDistance) => sheets.actions.style.updateTypography.execute(activeSheet.id, { shadowDistance: shadowDistance / 100 })}
+        />
+        <Slider
+          label="Angle"
+          value={activeSheet.typographyConfig.shadowAngle}
+          min={0}
+          max={360}
+          step={1}
+          unit="°"
+          disabled={!activeSheet.typographyConfig.shadowEnabled}
+          onChange={(shadowAngle) => sheets.actions.style.updateTypography.execute(activeSheet.id, { shadowAngle })}
+        />
+      </Section>
       <Section title="Caption fades">
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1 text-xs text-fg-secondary">
@@ -99,10 +157,10 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
               min={0}
               max={500}
               step={10}
-              value={fadeDuration(ElementAnimationScope.SEGMENTS, 80)}
+              value={fadeDuration(ElementAnimationScope.SEGMENTS, 0)}
               onChange={(event) => setFadeDuration(ElementAnimationScope.SEGMENTS, 'fade-in', Number(event.currentTarget.value))}
             />
-            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS, 80)} ms</span>
+            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS, 0)} ms</span>
           </label>
           <label className="flex flex-col gap-1 text-xs text-fg-secondary">
             <span>Fade Out</span>
@@ -111,10 +169,10 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
               min={0}
               max={500}
               step={10}
-              value={fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)}
+              value={fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 0)}
               onChange={(event) => setFadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 'fade-out', Number(event.currentTarget.value))}
             />
-            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)} ms</span>
+            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 0)} ms</span>
           </label>
         </div>
       </Section>

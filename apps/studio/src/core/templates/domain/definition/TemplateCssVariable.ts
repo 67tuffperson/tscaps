@@ -43,6 +43,8 @@ export enum TemplateCssVariable {
   TEXT_DECORATION = '--tscaps-text-decoration',
   TEXT_DIRECTION = '--tscaps-text-direction',
   ROTATION = '--tscaps-rotation',
+  HORIZONTAL_SCALE = '--tscaps-horizontal-scale',
+  TEXT_SHADOW = '--tscaps-text-shadow',
 
   PRIMARY_COLOR = '--tscaps-primary-color',
   HIGHLIGHT_COLOR = '--tscaps-highlight-color',
