@@ -70,6 +70,19 @@ function segmentOf(words: readonly Word[], id = 'seg-1'): Segment {
 }
 
 describe('SegmentSubtreeHtmlBuilder element ids', () => {
+  it('keeps normal word spaces and straight quotes inline', () => {
+    const seg = segmentOf([
+      word('"HAVE', 'w-1', 0, 1),
+      word('NEVER', 'w-2', 1, 2),
+      word('SAT', 'w-3', 2, 3),
+      word('DOWN"', 'w-4', 3, 4),
+    ]);
+    const html = render(seg, new Set());
+    const lineText = html.match(/<div class="[^"]*line[^"]*"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
+    expect(lineText.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+      .toBe('"HAVE NEVER SAT DOWN"');
+  });
+
   it('stamps no attribute when the stylesheet addresses nothing', () => {
     const html = render(segmentOf([word('hello', 'w-1', 0, 1)]), new Set());
     expect(html).not.toContain(DataAttribute.ELEMENT_ID);

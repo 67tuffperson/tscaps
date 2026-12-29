@@ -56,6 +56,7 @@ export const FONT_FAMILIES: readonly CatalogFamily[] = [
   { family: 'Montserrat Variable', draws: LATIN_CYRILLIC },
   { family: 'Roboto', draws: LATIN_CYRILLIC_GREEK },
   { family: 'Anton', draws: LATIN },
+  { family: 'Barlow Condensed', draws: LATIN },
   { family: 'Bebas Neue', draws: LATIN },
   { family: 'Bangers', draws: LATIN },
   { family: 'Komika Axis', draws: LATIN },

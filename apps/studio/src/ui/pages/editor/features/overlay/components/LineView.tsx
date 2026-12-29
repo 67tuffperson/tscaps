@@ -88,7 +88,10 @@ export const LineView = memo(function LineView({
     <div ref={ref} style={style} {...{ [CAPTION_ELEMENT_ID_ATTRIBUTE]: line.id }}>
       {fragments.map((fragment, index) => {
         const { word, indexInLine } = visibleWords[fragment.wordIndex]!;
-        return (
+        const needsSeparator = index + 1 < fragments.length
+          && !fragment.joinedToPrevious
+          && !fragments[index + 1]!.joinedToPrevious;
+        return [
           <WordView
             key={`${word.id}:${index}`}
             word={word}
@@ -102,8 +105,9 @@ export const LineView = memo(function LineView({
               !fragment.carriesWordTail || shouldSuppressInlineDecoration(word, inlineSuppressedDecorationIds)
             }
             carriesTrail={fragment.carriesWordTail}
-          />
-        );
+          />,
+          needsSeparator ? ' ' : null,
+        ];
       })}
     </div>
   );

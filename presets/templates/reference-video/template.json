@@ -1,7 +1,7 @@
 {
   "name": "Reference Video",
   "category": "modern",
-  "description": "A bold reference-style caption preset: white uppercase Anton text, straight double quotes, a tight dark outline and shadow, and no background box.",
+  "description": "A bold reference-style caption preset: white uppercase Barlow Condensed text, straight double quotes, a soft dark shadow, and no background box.",
   "variants": [
     {
       "label": "White",
@@ -12,11 +12,11 @@
     }
   ],
   "typography": {
-    "fontStack": "anton",
-    "fontWeight": 900,
-    "fontSize": 5.2,
-    "letterSpacing": -0.01,
-    "wordSpacing": 0.08,
+    "fontStack": "barlow-condensed",
+    "fontWeight": 800,
+    "fontSize": 5.5,
+    "letterSpacing": -0.005,
+    "wordSpacing": 0.04,
     "lineSpacing": 0,
     "textCase": "uppercase",
     "textAlign": "center"
@@ -42,7 +42,7 @@
       "id": "outline-thickness",
       "label": "Outline thickness",
       "type": "float",
-      "default": 0.055,
+      "default": 0,
       "min": 0,
       "max": 0.18,
       "step": 0.005,

@@ -100,9 +100,10 @@ export function bootEngine(deps: EngineDependencies) {
     ?? new BrowserCssResourceEmbedder(new AnyOriginCssResourceUrlPolicy());
   const documentEditor = new DocumentEditor();
   const svgFilterDefinitionsParser = new SvgFilterDefinitionsParser();
-  // WebCodecs first; the Web Audio path covers browsers whose
-  // WebCodecs has no AudioDecoder (Safari before 26 is video-only).
-  const audioDecoder = new FallbackAudioDecoder(new MediaBunnyAudioDecoder(), new WebAudioAudioDecoder());
+  // Try the Web Audio decode path first for broad MP4/AAC support.
+  // If decodeAudioData is unsupported or rejects a mobile codec/container,
+  // MediaBunny's native WebCodecs demux/decode pipeline supplies 16 kHz mono PCM.
+  const audioDecoder = new FallbackAudioDecoder(new WebAudioAudioDecoder(), new MediaBunnyAudioDecoder());
   const renderers = new MediaBunnyRenderers({
     cssResourceEmbedder,
     wordSplitter,

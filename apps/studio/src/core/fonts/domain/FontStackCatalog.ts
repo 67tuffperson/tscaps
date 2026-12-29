@@ -118,6 +118,22 @@ export const FONT_STACKS: readonly CatalogFontStack[] = [
     },
   },
   {
+    id: 'barlow-condensed',
+    faces: {
+      latin: 'Barlow Condensed',
+      arabic: 'Lalezar',
+      hebrew: 'Heebo Variable',
+      urdu: 'Noto Nastaliq Urdu',
+      cyrillic: 'Oswald Variable',
+      greek: 'Inter Variable',
+      devanagari: 'Poppins',
+      bengali: 'Noto Sans Bengali Variable',
+      telugu: 'Noto Sans Telugu Variable',
+      tamil: 'Noto Sans Tamil Variable',
+      thai: 'Noto Sans Thai Variable',
+    },
+  },
+  {
     id: 'bebas-neue',
     faces: {
       latin: 'Bebas Neue',

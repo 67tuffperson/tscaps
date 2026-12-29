@@ -24,6 +24,7 @@
 @import '@fontsource-variable/gabarito';
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/oswald';
+@import '@fontsource/barlow-condensed/800.css';
 @import '@fontsource-variable/eb-garamond';
 /* Same reasoning as Fraunces below: the package's default entry ships the
    roman only, and a synthesized oblique over an old-style serif slants the

@@ -291,8 +291,14 @@ export class SegmentSubtreeHtmlBuilder {
         word: visibleWords[fragment.wordIndex]!.word,
         indexInLine: visibleWords[fragment.wordIndex]!.indexInLine,
         gapStyle: this.buildGapStyle(fragments, index),
-      }, t, segTime))
+      }, t, segTime) + this.buildInterWordSeparator(fragments, index))
       .join('');
+  }
+
+  private buildInterWordSeparator(fragments: ReadonlyArray<WordFragment>, index: number): string {
+    if (index + 1 >= fragments.length) return '';
+    if (fragments[index]!.joinedToPrevious || fragments[index + 1]!.joinedToPrevious) return '';
+    return ' ';
   }
 
   // Two fragments that read as one uninterrupted stretch must not be pushed
