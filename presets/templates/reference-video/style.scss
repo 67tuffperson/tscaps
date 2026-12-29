@@ -1,0 +1,70 @@
+@use '../_lib/animation/declared';
+
+.segment {
+  --reference-fade-in: var(--tscaps-fade-in-duration, 0.08s);
+  --reference-fade-out: var(--tscaps-fade-out-duration, 0.08s);
+  font-family: "Anton", "Impact", "Arial Narrow", sans-serif;
+  font-size: 5.2cqh;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tscaps-primary-color, #ffffff);
+  -webkit-text-stroke: var(--tscaps-outline-thickness, 0.055em) var(--tscaps-outline-color, #000000);
+  text-shadow:
+    0.018em 0.018em 0 rgba(0, 0, 0, 0.95),
+    0.055em 0.055em 0.075em rgba(0, 0, 0, 0.82);
+  @include declared.animation(
+    'reference-phrase-fade-in',
+    'segment',
+    $keyframes: ('reference-phrase-fade-in',)
+  );
+  @include declared.animation(
+    'reference-phrase-fade-out',
+    'segment',
+    $keyframes: ('reference-phrase-fade-out',),
+    $end: 'exit'
+  );
+  @include declared.plays(
+    'segment',
+    $entrance: reference-phrase-fade-in var(--reference-fade-in) ease-out var(--on-segment-starts) both
+  );
+  @include declared.plays(
+    'segment',
+    $exit: reference-phrase-fade-out var(--reference-fade-out) ease-in calc(var(--on-segment-ends) - var(--reference-fade-out)) both
+  );
+}
+
+.segment::before {
+  content: "\"";
+}
+
+.segment::after {
+  content: "\"";
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.word {
+  color: inherit;
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  text-transform: uppercase;
+}
+
+@keyframes reference-phrase-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reference-phrase-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

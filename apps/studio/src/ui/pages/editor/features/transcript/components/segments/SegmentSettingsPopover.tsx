@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { ChevronsUp, ChevronsDown, Clock3, Eye, EyeOff, Trash2, Palette, SwatchBook } from 'lucide-react';
+import { ChevronsUp, ChevronsDown, Clock3, Eye, EyeOff, Trash2, Palette, Scissors, SwatchBook } from 'lucide-react';
 import type { Document, Segment } from '@tscaps/engine';
 import type { Sheet } from '@core/sheets/domain/Sheet';
 import { Popover } from '@ui/_shared/components/Popover/Popover';
@@ -9,6 +9,9 @@ import { POPOVER_MENU_SHAPE, POPOVER_ITEM, POPOVER_ITEM_DANGER } from '@ui/pages
 import { SegmentStyleScreen } from '@ui/pages/editor/features/transcript/components/element-style/SegmentStyleScreen';
 import { SegmentTimeScreen } from '@ui/pages/editor/features/transcript/components/segments/SegmentTimeScreen';
 import { TranscriptSheetPickerScreen } from '@ui/pages/editor/features/transcript/components/segments/TranscriptSheetPickerScreen';
+import { CharOwnership } from '@core/captions/domain/CharOwnership';
+import { useTranscriptCallbacks } from '@ui/pages/editor/features/transcript/hooks/useTranscriptCallbacks';
+import { useEditorState } from '@ui/_shared/hooks/useEditorState';
 
 interface SegmentSettingsData {
   doc: Document;
@@ -96,11 +99,45 @@ function SegmentMenuScreen({
 }: SegmentSettingsData) {
   const { documentEditor } = useEngine();
   const { navigate, close } = usePopoverNav();
+  const { video } = useEditorState();
+  const transcript = useTranscriptCallbacks();
+
+  const splitAtPlayhead = () => {
+    const time = video.currentTime;
+    let splitWordId: string | null = null;
+    for (const line of segment.lines) {
+      for (const word of line.words) {
+        if (time >= word.time.start && time < word.time.end) {
+          splitWordId = word.id;
+          break;
+        }
+        if (time < word.time.start && splitWordId === null) {
+          splitWordId = word.id;
+          break;
+        }
+      }
+      if (splitWordId) break;
+    }
+    if (!splitWordId) return;
+    const seed = CharOwnership.fromSegment(segment);
+    const cursor = seed.ownership.mapping.findIndex((wordId: string | null) => wordId === splitWordId);
+    if (cursor <= 0 || cursor >= seed.text.length) return;
+    transcript.splitAtCursor({
+      segmentId: segment.id,
+      text: seed.text,
+      ownership: seed.ownership,
+      cursorPos: cursor,
+    });
+    close();
+  };
 
   return (
     <div className={POPOVER_MENU_SHAPE}>
       <button className={POPOVER_ITEM} onClick={() => navigate('time')}>
         <Clock3 size={13} /> Edit timing
+      </button>
+      <button className={POPOVER_ITEM} onClick={splitAtPlayhead}>
+        <Scissors size={13} /> Split at playhead
       </button>
       {sheet && (
         <button className={POPOVER_ITEM} onClick={() => navigate('styles')}>
