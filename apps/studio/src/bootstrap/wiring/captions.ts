@@ -36,6 +36,7 @@ import { RelocatedWordClamp } from '@core/captions/services/RelocatedWordClamp';
 import { DocumentElementDescendantResolver } from '@core/captions/services/DocumentElementDescendantResolver';
 import { DocumentSheetElementResolver } from '@core/captions/services/DocumentSheetElementResolver';
 import { CutAwareDocumentBuilder } from '@core/cuts/services/CutAwareDocumentBuilder';
+import { RestructureCaptionsAction } from '@core/captions/actions/segments/RestructureCaptionsAction';
 
 export interface CaptionsDependencies {
   readonly store: EditorStore;
@@ -105,6 +106,7 @@ export function bootCaptions(deps: CaptionsDependencies) {
         setSelectedBehindActorOverride: new SetSelectedSegmentsBehindActorOverrideAction(store, deps.telemetry.telemetry),
         setHidden: new SetSegmentsHiddenAction(store, deriver),
         setHideBriefScenes: new SetHideBriefScenesAction(store, deriver),
+        restructure: new RestructureCaptionsAction(store, deriver, applyTimeTags),
       },
     },
   };

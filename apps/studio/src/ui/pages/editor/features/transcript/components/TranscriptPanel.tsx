@@ -116,6 +116,8 @@ export const TranscriptPanel = memo(function TranscriptPanel(props: TranscriptPa
   const [wandMenuOpen, setWandMenuOpen] = useState(false);
   const [bulkTarget, setBulkTarget] = useState<BulkTarget | null>(null);
   const [bulkSelection, setBulkSelection] = useState<ReadonlySet<string>>(EMPTY_ID_SET);
+  const [lineMode, setLineMode] = useState<'normal' | 'one-word'>('normal');
+  const [quotesEnabled, setQuotesEnabled] = useState(false);
   const bulkAnchorRef = useRef<string | null>(null);
   const telemetry = useTelemetry();
   const bulkTelemetry = useMemo(() => new BulkModeTelemetryReporter(telemetry), [telemetry]);
@@ -403,6 +405,31 @@ export const TranscriptPanel = memo(function TranscriptPanel(props: TranscriptPa
                   {effectiveMode === 'free' ? 'Free' : 'Advanced'}
                 </button>
               </Tooltip>
+              <button
+                type="button"
+                className={MODE_TOGGLE}
+                onClick={() => {
+                  const next = lineMode === 'normal' ? 'one-word' : 'normal';
+                  setLineMode(next);
+                  captions.setLineMode(next);
+                }}
+                title={lineMode === 'normal' ? 'Switch to 1 Word Per Line' : 'Switch to Normal Phrases'}
+              >
+                {lineMode === 'normal' ? 'Normal Phrases' : '1 Word Per Line'}
+              </button>
+              <button
+                type="button"
+                className={`${MODE_TOGGLE} ${quotesEnabled ? 'text-accent' : ''}`}
+                onClick={() => {
+                  const next = !quotesEnabled;
+                  setQuotesEnabled(next);
+                  captions.setQuotes(next);
+                }}
+                aria-pressed={quotesEnabled}
+                title="Add or remove straight quotation marks on every scene"
+              >
+                &quot;...&quot; Quotes
+              </button>
               <div className="flex items-center gap-0.5">
                 <LocateButton
                   disabled={!search.canLocate}

@@ -36,10 +36,12 @@ export class SplitSegmentAtCursorAction {
     const neighbors = this._neighborWindow(document, located.flatIdx);
 
     const cursor = Math.max(0, Math.min(args.text.length, args.cursorPos));
-    const textBefore = args.text.slice(0, cursor);
-    const textAfter = args.text.slice(cursor);
-    const ownBefore = new CharOwnership(args.ownership.mapping.slice(0, cursor));
-    const ownAfter = new CharOwnership(args.ownership.mapping.slice(cursor));
+    const exact = this._wordBoundary(located.segment, args.text, args.ownership, cursor);
+    const splitCursor = exact?.textIndex ?? cursor;
+    const textBefore = args.text.slice(0, splitCursor);
+    const textAfter = args.text.slice(splitCursor);
+    const ownBefore = new CharOwnership(args.ownership.mapping.slice(0, splitCursor));
+    const ownAfter = new CharOwnership(args.ownership.mapping.slice(splitCursor));
 
     if (!/\S/.test(textBefore) || !/\S/.test(textAfter)) {
       const newSegment = this.recompiler.recompile({
@@ -63,16 +65,22 @@ export class SplitSegmentAtCursorAction {
     // The first half's recompile sees the full original neighbor window
     // and so leaves `customTime.end` parked at the original end; clamp
     // back to where its narration actually finishes.
-    const splitTime = this._lastWordEnd(firstHalf) ?? located.segment.time.end;
+    const splitTime = exact?.word.time.start
+      ?? this._lastWordEnd(firstHalf)
+      ?? located.segment.time.end;
     firstHalf = firstHalf.with({ customTime: new TimeFragment(firstHalf.time.start, splitTime) });
 
     const seed = located.segment.with({ id: undefined, customTime: null });
-    const secondHalf = this.recompiler.recompile({
+    let secondHalf = this.recompiler.recompile({
       segment: seed,
       finalText: textAfter,
       finalOwnership: ownAfter,
       pace,
       neighbors: { prevEnd: splitTime, nextStart: neighbors.nextStart },
+    });
+
+    secondHalf = secondHalf.with({
+      customTime: new TimeFragment(splitTime, secondHalf.time.end),
     });
 
     this._commit(
@@ -115,6 +123,30 @@ export class SplitSegmentAtCursorAction {
       prevEnd: prev ? prev.time.end : 0,
       nextStart: next ? next.time.start : this.videoDurationProvider(),
     };
+  }
+
+  private _wordBoundary(
+    segment: Segment,
+    text: string,
+    ownership: CharOwnership,
+    cursor: number,
+  ): { textIndex: number; word: Word } | null {
+    let wordId: string | null = ownership.mapping[cursor] ?? null;
+    if (!wordId) {
+      for (let i = cursor + 1; i < ownership.mapping.length; i++) {
+        const candidate = ownership.mapping[i];
+        if (candidate) {
+          wordId = candidate;
+          break;
+        }
+      }
+    }
+    if (!wordId) return null;
+    const word = segment.getWords().find((candidate) => candidate.id === wordId);
+    if (!word) return null;
+    const firstIndex = ownership.mapping.findIndex((id) => id === wordId);
+    if (firstIndex < 0 || firstIndex >= text.length) return null;
+    return { textIndex: firstIndex, word };
   }
 
   private _lastWordEnd(segment: Segment): number | null {

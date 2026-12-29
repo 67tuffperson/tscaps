@@ -7,6 +7,8 @@ import { EditorTab, type SheetScope } from '@ui/pages/editor/components/sidebar/
 import { useSheets } from '@ui/_shared/contexts/modules/SheetsContext';
 import { useCustomizedControlIds } from '@ui/pages/editor/hooks/useCustomizedControlIds';
 import { useSheetScripts } from '@ui/_shared/hooks/useSheetScripts';
+import { ElementAnimationScope } from '@core/elements/domain/ElementAnimationScope';
+import { useElements } from '@ui/_shared/contexts/modules/ElementsContext';
 
 interface StyleTabProps {
   sheetScope: SheetScope;
@@ -23,6 +25,7 @@ const VARIANT_FIELD_LABEL = 'Preset';
 
 export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
   const sheets = useSheets();
+  const elements = useElements();
   const activeSheet = sheetScope.activeSheet;
   const customizedIds = useCustomizedControlIds(activeSheet);
   const scripts = useSheetScripts(activeSheet);
@@ -54,6 +57,23 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
   // Single-group tabs hide the inner Section header — the EditorTab title is enough.
   const hideInnerTitles = !showVariantPicker && styleGroups.length <= 1;
 
+  const fadeDuration = (scope: ElementAnimationScope, fallback: number) => {
+    const held = activeSheet.animations.get(scope);
+    if (held?.kind === 'replaced') {
+      const duration = held.animation.params.duration;
+      if (typeof duration === 'number') return Math.round(duration * 1000);
+    }
+    return fallback;
+  };
+  const setFadeDuration = (scope: ElementAnimationScope, presetId: 'fade-in' | 'fade-out', ms: number) => {
+    const held = activeSheet.animations.get(scope);
+    if (held?.kind !== 'replaced' || held.animation.presetId !== presetId) {
+      sheets.actions.style.setAnimation.apply(scope, presetId);
+    }
+    const control = elements.services.animationCatalog.byId(presetId)?.controls.find((candidate) => candidate.id === 'duration');
+    if (control) sheets.actions.style.setAnimation.setControl(scope, control, ms / 1000);
+  };
+
   return (
     <EditorTab
       title="Style"
@@ -70,6 +90,34 @@ export const StyleTab = memo(function StyleTab({ sheetScope }: StyleTabProps) {
           />
         </Section>
       )}
+      <Section title="Caption fades">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1 text-xs text-fg-secondary">
+            <span>Fade In</span>
+            <input
+              type="range"
+              min={0}
+              max={500}
+              step={10}
+              value={fadeDuration(ElementAnimationScope.SEGMENTS, 80)}
+              onChange={(event) => setFadeDuration(ElementAnimationScope.SEGMENTS, 'fade-in', Number(event.currentTarget.value))}
+            />
+            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS, 80)} ms</span>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-fg-secondary">
+            <span>Fade Out</span>
+            <input
+              type="range"
+              min={0}
+              max={500}
+              step={10}
+              value={fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)}
+              onChange={(event) => setFadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 'fade-out', Number(event.currentTarget.value))}
+            />
+            <span className="tabular-nums">{fadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)} ms</span>
+          </label>
+        </div>
+      </Section>
       {styleGroups.length === 0 ? (
         !showVariantPicker && (
           <p className="py-6 text-center text-sm text-fg-faint">

@@ -11,6 +11,8 @@ export interface TranscriptCallbacks {
   redistributeWords: (segmentId: string) => void;
   setSegmentsHidden: (segmentIds: ReadonlySet<string>, hidden: boolean) => void;
   setHideBriefScenes: (enabled: boolean) => void;
+  setLineMode: (mode: 'normal' | 'one-word') => void;
+  setQuotes: (enabled: boolean) => void;
 }
 
 /**
@@ -31,5 +33,7 @@ export function useTranscriptCallbacks(): TranscriptCallbacks {
     redistributeWords: (id) => captions.actions.segments.redistributeWords.execute(id),
     setSegmentsHidden: (segmentIds, hidden) => captions.actions.segments.setHidden.execute({ segmentIds, hidden }),
     setHideBriefScenes: (enabled) => captions.actions.segments.setHideBriefScenes.execute(enabled),
+    setLineMode: (mode) => captions.actions.segments.restructure.setLineMode(mode),
+    setQuotes: (enabled) => captions.actions.segments.restructure.setQuotes(enabled),
   }), [captions]);
 }

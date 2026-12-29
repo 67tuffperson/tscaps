@@ -1,4 +1,4 @@
-import { Document, Segment } from '@tscaps/engine';
+import { Document, Segment, TimeFragment } from '@tscaps/engine';
 import type { EditorStore } from '@core/editor/store/EditorStore';
 import type { ApplyTimeTagWriter } from '@core/apply-time-rules/services/ApplyTimeTagWriter';
 import type { DocumentDeriver } from '@core/editor/services/DocumentDeriver';
@@ -91,6 +91,10 @@ export class MergeSegmentWithSiblingAction {
       lines: [...leadSegment.lines, ...followerSegment.lines],
       structureTags: leadSegment.structureTags,
       id: leadSegment.id,
+      customTime: new TimeFragment(
+        Math.min(leadSegment.time.start, followerSegment.time.start),
+        Math.max(leadSegment.time.end, followerSegment.time.end),
+      ),
     });
     const sections = document.sections.map((section) => {
       const hasLead = section.segments.some((s) => s.id === leadId);

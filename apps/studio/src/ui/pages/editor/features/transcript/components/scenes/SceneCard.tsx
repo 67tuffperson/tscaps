@@ -1,5 +1,5 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Loader2, Lock, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Loader2, Lock, Merge, MoreHorizontal, Scissors, Trash2 } from 'lucide-react';
 import type { Document, Segment } from '@tscaps/engine';
 import type { Sheet } from '@core/sheets/domain/Sheet';
 import type { ElementStyles } from '@core/elements/domain/ElementStyles';
@@ -18,6 +18,9 @@ import { formatTime } from '@ui/pages/editor/features/transcript/utils';
 import { useEngine } from '@ui/_shared/contexts/modules/EngineContext';
 import { useRenderTimeMap } from '@ui/_shared/contexts/modules/CutsContext';
 import { settingsBtnClass } from '@ui/pages/editor/features/transcript/transcript-classes';
+import { CharOwnership } from '@core/captions/domain/CharOwnership';
+import { ElementAnimationScope } from '@core/elements/domain/ElementAnimationScope';
+import { useElements } from '@ui/_shared/contexts/modules/ElementsContext';
 
 const CARD_IDLE = 'border border-edge-medium bg-surface-1 rounded-sm overflow-hidden shadow-sm transition-colors duration-quick ease-standard';
 const CARD_ACTIVE = 'border border-edge-medium bg-surface-2 rounded-sm overflow-hidden shadow-sm transition-colors duration-quick ease-standard';
@@ -70,6 +73,7 @@ export const SceneCard = memo(function SceneCard(props: SceneCardProps) {
   } = props;
 
   const { documentEditor } = useEngine();
+  const elements = useElements();
   const timeMap = useRenderTimeMap();
   const hasOverride = elementStyles.has(segment.id);
   const isComputingActorMasks = useSegmentMaskBackfillPending(segment.id);
@@ -85,6 +89,7 @@ export const SceneCard = memo(function SceneCard(props: SceneCardProps) {
   const isMobile = useIsMobileViewport();
   const { value, textareaRef, onChange, onKeyDown, onFocus, onBlur } = useSceneEditor(visibleSegment, captions);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [cursorPos, setCursorPos] = useState(0);
 
   useLayoutEffect(() => {
     const ta = textareaRef.current;
@@ -125,6 +130,42 @@ export const SceneCard = memo(function SceneCard(props: SceneCardProps) {
   const handleSetHidden = useCallback((hidden: boolean) => {
     captions.setSegmentsHidden(new Set([segment.id]), hidden);
   }, [captions, segment.id]);
+
+  const handleSplit = useCallback(() => {
+    const { text, ownership } = CharOwnership.fromSegment(visibleSegment);
+    captions.splitAtCursor({
+      segmentId: segment.id,
+      text,
+      ownership,
+      cursorPos,
+    });
+  }, [captions, cursorPos, segment.id, visibleSegment]);
+
+  const handleJoinNext = useCallback(() => {
+    if (isLastSegment) return;
+    const { text, ownership } = CharOwnership.fromSegment(visibleSegment);
+    captions.mergeWithSibling({
+      segmentId: segment.id,
+      text,
+      ownership,
+      direction: 'next',
+    });
+  }, [captions, isLastSegment, segment.id, visibleSegment]);
+
+  const sceneFadeDuration = (scope: ElementAnimationScope, fallback: number) => {
+    const animation = elementStyles.animationOf(segment.id, scope);
+    const duration = animation?.params.duration;
+    return typeof duration === 'number' ? Math.round(duration * 1000) : fallback;
+  };
+  const setSceneFadeDuration = (scope: ElementAnimationScope, presetId: 'fade-in' | 'fade-out', ms: number) => {
+    const actions = elements.actions.setAnimation;
+    const animation = elementStyles.animationOf(segment.id, scope);
+    if (animation?.presetId !== presetId) {
+      actions.apply(segment.id, 'segment', scope, presetId);
+    }
+    const control = elements.services.animationCatalog.byId(presetId)?.controls.find((candidate) => candidate.id === 'duration');
+    if (control) actions.setControl(segment.id, 'segment', scope, control, ms / 1000);
+  };
 
   return (
     <div data-scene-card className={isActive ? CARD_ACTIVE : CARD_IDLE} style={accentStyle}>
@@ -215,11 +256,61 @@ export const SceneCard = memo(function SceneCard(props: SceneCardProps) {
         onKeyDown={onKeyDown}
         onFocus={handleTextareaFocus}
         onBlur={onBlur}
+        onSelect={(event) => setCursorPos(event.currentTarget.selectionStart)}
+        onClick={(event) => setCursorPos(event.currentTarget.selectionStart)}
+        onKeyUp={(event) => setCursorPos(event.currentTarget.selectionStart)}
         rows={2}
         spellCheck={false}
         placeholder="Empty scene"
         className="block w-full bg-transparent text-fg-primary text-sm leading-snug px-2.5 py-2 outline-none resize-none border-none overflow-hidden placeholder:text-fg-faint"
       />
+      <div className="flex items-center gap-1 px-2 pb-2">
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-edge-subtle bg-surface-2 text-2xs text-fg-secondary hover:text-fg-primary hover:bg-surface-3"
+          onClick={handleSplit}
+        >
+          <Scissors size={12} />
+          Split
+        </button>
+        <button
+          type="button"
+          disabled={isLastSegment}
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-xs border border-edge-subtle bg-surface-2 text-2xs text-fg-secondary hover:text-fg-primary hover:bg-surface-3 disabled:opacity-40"
+          onClick={handleJoinNext}
+        >
+          <Merge size={12} />
+          Join
+        </button>
+        <label className="ml-auto flex items-center gap-1 text-2xs text-fg-faint">
+          In
+          <input
+            type="range"
+            min={0}
+            max={500}
+            step={10}
+            value={sceneFadeDuration(ElementAnimationScope.SEGMENTS, 80)}
+            onChange={(event) => setSceneFadeDuration(ElementAnimationScope.SEGMENTS, 'fade-in', Number(event.currentTarget.value))}
+            className="w-16"
+            aria-label="Fade In duration"
+          />
+          <span className="w-9 tabular-nums">{sceneFadeDuration(ElementAnimationScope.SEGMENTS, 80)}ms</span>
+        </label>
+        <label className="flex items-center gap-1 text-2xs text-fg-faint">
+          Out
+          <input
+            type="range"
+            min={0}
+            max={500}
+            step={10}
+            value={sceneFadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)}
+            onChange={(event) => setSceneFadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 'fade-out', Number(event.currentTarget.value))}
+            className="w-16"
+            aria-label="Fade Out duration"
+          />
+          <span className="w-9 tabular-nums">{sceneFadeDuration(ElementAnimationScope.SEGMENTS_EXIT, 80)}ms</span>
+        </label>
+      </div>
     </div>
   );
 });

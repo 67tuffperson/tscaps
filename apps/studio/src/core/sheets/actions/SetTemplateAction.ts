@@ -10,6 +10,7 @@ import type { SheetElementResolver } from '@core/sheets/domain/SheetElementResol
 import type { AssignCaptionModesAction } from '@core/caption-modes/actions/AssignCaptionModesAction';
 import type { TemplateSoundPlacer } from '@core/sheets/services/TemplateSoundPlacer';
 import { ORIGINAL_CAPTION_TRACK_ID } from '@core/translations/domain/CaptionTrack';
+import { Document, Word } from '@tscaps/engine';
 
 /**
  * Applies a Template to the currently active Sheet — resetting style
@@ -82,6 +83,55 @@ export class SetTemplateAction {
     this.placeTemplateSounds(snap.sheets);
     this.recordTemplateUse.execute(template.metadata.id);
     this.captureTemplateSelected(template, fromTemplateId);
+    if (template.metadata.id === 'reference-video') {
+      const nextDocument = this.quoteAllScenes(this.store.snapshot().document);
+      if (nextDocument) this.store.patch({ document: nextDocument });
+    }
+  }
+
+  private quoteAllScenes(document: Document | null): Document | null {
+    if (!document) return null;
+    const sections = document.sections.map((section) => {
+      const segments = section.segments.map((segment) => {
+        const lines = segment.lines.map((line) => line.with({ words: [...line.words] }));
+        if (lines.length === 0) return segment;
+        const first = lines[0]!;
+        const last = lines[lines.length - 1]!;
+        if (first.words.length === 0 || last.words.length === 0) return segment;
+        const firstWords = [...first.words];
+        const lastWords = [...last.words];
+        firstWords[0] = this.withQuote(firstWords[0]!, true);
+        if (lines.length === 1 && lastWords.length === 1) {
+          firstWords[0] = this.withQuote(firstWords[0]!, false);
+          firstWords[0] = this.withEndQuote(firstWords[0]!);
+        } else {
+          lastWords[lastWords.length - 1] = this.withEndQuote(lastWords[lastWords.length - 1]!);
+        }
+        const quotedLines = lines.map((line, index) => {
+          if (index === 0) return line.with({ words: firstWords });
+          if (index === lines.length - 1) return line.with({ words: lastWords });
+          return line;
+        });
+        return segment.with({ lines: quotedLines });
+      });
+      return section.with({ segments });
+    });
+    return document.with({ sections });
+  }
+
+  private withQuote(word: Word, start: boolean): Word {
+    let text = word.text;
+    if (start) {
+      text = text.startsWith('"') ? text : `"${text}`;
+    } else {
+      text = text.endsWith('"') ? text.slice(0, -1) : text;
+    }
+    return word.with({ text, displayText: text });
+  }
+
+  private withEndQuote(word: Word): Word {
+    const text = word.text.endsWith('"') ? word.text : `${word.text}"`;
+    return word.with({ text, displayText: text });
   }
 
   private placeTemplateSounds(before: ReadonlyArray<Sheet>): void {
